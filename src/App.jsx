@@ -1,144 +1,59 @@
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import TodoForm from "./components/TodoForm";
+import TodoList from "./components/TodoList";
 
 function App() {
   const [todos, setTodos] = useState([]);
   const [editId, setEditId] = useState(null);
+  const [editText, setEditText] = useState("");
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    setValue,
-    formState: { errors },
-  } = useForm();
+  const addTodo = (task) => {
+    if (!task.trim()) return;
 
-  const onSubmit = (data) => {
-    if (editId !== null) {
-      // Update Todo
-      const updatedTodos = todos.map((todo) =>
-        todo.id === editId
-          ? { ...todo, text: data.task }
-          : todo
-      );
-
-      setTodos(updatedTodos);
-      setEditId(null);
-    } else {
-      // Add Todo
-      const newTodo = {
+    setTodos([
+      ...todos,
+      {
         id: Date.now(),
-        text: data.task,
-      };
-
-      setTodos([...todos, newTodo]);
-    }
-
-    reset();
+        text: task,
+      },
+    ]);
   };
 
-  const handleDelete = (id) => {
-    const filteredTodos = todos.filter(
-      (todo) => todo.id !== id
+  const deleteTodo = (id) => {
+    setTodos(todos.filter((todo) => todo.id !== id));
+  };
+
+  const startEdit = (id, text) => {
+    setEditId(id);
+    setEditText(text);
+  };
+
+  const saveEdit = (id) => {
+    setTodos(
+      todos.map((todo) =>
+        todo.id === id ? { ...todo, text: editText } : todo
+      )
     );
 
-    setTodos(filteredTodos);
-  };
-
-  const handleEdit = (todo) => {
-    setValue("task", todo.text);
-    setEditId(todo.id);
+    setEditId(null);
+    setEditText("");
   };
 
   return (
-    <div
-      style={{
-        width: "500px",
-        margin: "50px auto",
-        textAlign: "center",
-        fontFamily: "Arial",
-      }}
-    >
-      <h1>Todo List App</h1>
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>Todo List</h1>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <input
-          type="text"
-          placeholder="Enter your task"
-          {...register("task", {
-            required: "Task is required",
-          })}
-          style={{
-            padding: "10px",
-            width: "70%",
-            marginRight: "10px",
-          }}
-        />
+      <TodoForm addTodo={addTodo} />
 
-        <button
-          type="submit"
-          style={{
-            padding: "10px 15px",
-            cursor: "pointer",
-          }}
-        >
-          {editId !== null ? "Update" : "Add"}
-        </button>
-
-        {errors.task && (
-          <p style={{ color: "red" }}>
-            {errors.task.message}
-          </p>
-        )}
-      </form>
-
-      <ul
-        style={{
-          listStyle: "none",
-          padding: 0,
-          marginTop: "20px",
-        }}
-      >
-        {todos.map((todo) => (
-          <li
-            key={todo.id}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              border: "1px solid #ddd",
-              padding: "10px",
-              marginBottom: "10px",
-              borderRadius: "5px",
-            }}
-          >
-            <span>{todo.text}</span>
-
-            <div>
-              <button
-                onClick={() => handleEdit(todo)}
-                style={{
-                  marginRight: "10px",
-                  padding: "5px 10px",
-                  cursor: "pointer",
-                }}
-              >
-                Edit
-              </button>
-
-              <button
-                onClick={() => handleDelete(todo.id)}
-                style={{
-                  padding: "5px 10px",
-                  cursor: "pointer",
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <TodoList
+        todos={todos}
+        deleteTodo={deleteTodo}
+        editId={editId}
+        editText={editText}
+        setEditText={setEditText}
+        startEdit={startEdit}
+        saveEdit={saveEdit}
+      />
     </div>
   );
 }
